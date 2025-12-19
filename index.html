@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ms">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Digital JKN Kedah - Edisi Logo Kelab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; }
+        
+        .chapter-card { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .chapter-card.active { display: block; }
+        
+        .nav-btn { transition: all 0.2s ease; border-left: 4px solid transparent; }
+        .nav-btn.active {
+            background: #fff;
+            color: #2563eb;
+            border-left: 4px solid #2563eb;
+            font-weight: 700;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Branding Gradient: JKN Blue to Yan Green */
+        .theme-bg { background: linear-gradient(135deg, #1e3a8a 0%, #047857 100%); }
+
+        .btn-nav-action {
+            @apply flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-bold transition-all transform hover:-translate-y-1 shadow-md;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+    <!-- HEADER -->
+    <header class="theme-bg text-white shadow-xl z-30 shrink-0 relative">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="bg-white p-1.5 rounded-lg shadow-lg">
+                    <!-- 
+                        NOTA TEKNIKAL: 
+                        src di bawah menggunakan pautan yang anda beri. 
+                        Jika ia tidak keluar, sila ganti dengan Direct Link (berakhir .png).
+                        Saya telah meletakkan 'onerror' supaya ia revert ke logo KKM jika pautan rosak.
+                    -->
+                    <img src="https://i.ibb.co/S77nrqXc/logo-kelab.png" 
+                         onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Coat_of_arms_of_the_Ministry_of_Health_%28Malaysia%29.svg/1024px-Coat_of_arms_of_the_Ministry_of_Health_%28Malaysia%29.svg.png'"
+                         id="logoClub" alt="Logo Kelab Kebajikan" class="h-12 w-auto object-contain" crossorigin="anonymous">
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm md:text-lg leading-tight uppercase tracking-wide text-blue-100">Kelab Kebajikan dan Sukan</h1>
+                    <p class="text-xs md:text-sm text-blue-300 opacity-90">Jabatan Kesihatan Negeri Kedah</p>
+                </div>
+            </div>
+            <div class="hidden md:block text-right">
+                <span class="bg-white/20 backdrop-blur text-xs font-bold px-3 py-1 rounded-full border border-white/30">MyGovUC 2.0</span>
+                <p class="text-xs font-light mt-1 text-blue-100">Modul Latihan Komprehensif</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="w-20 md:w-72 bg-slate-50 border-r border-slate-200 flex flex-col z-20 overflow-hidden hidden md:flex">
+            <div class="p-6 border-b border-slate-200 bg-white">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-14 h-14 rounded-full bg-slate-800 border-2 border-blue-500 flex items-center justify-center text-blue-400 font-bold shadow-md relative shrink-0">
+                        <i class="fas fa-user-md text-2xl"></i>
+                        <div class="absolute -bottom-1 -right-1 bg-green-600 text-white text-[9px] px-1.5 py-0.5 rounded-full border border-white shadow">PKD</div>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-green-700 font-bold uppercase tracking-wider bg-green-100 inline-block px-2 py-0.5 rounded mb-1">Tutor Modul</p>
+                        <p class="text-sm font-bold text-slate-900 leading-tight">Dr. Ahmad Hanis<br><span class="text-xs font-normal text-slate-500">PKD Yan</span></p>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-1.5">
+                    <div id="progressBar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-700" style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-right mt-1 text-slate-400" id="progressText">0% Selesai</p>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto space-y-1 p-3" id="sidebarMenu"></nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 overflow-y-auto bg-slate-100 relative scroll-smooth" id="mainContent">
+            <div class="max-w-5xl mx-auto p-4 md:p-10 pb-32">
+
+                <!-- INTRO -->
+                <div id="intro" class="chapter-card active">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 p-8 text-white relative">
+                            <h2 class="text-3xl font-bold mb-2">Selamat Datang ke Modul Digital JKN Kedah</h2>
+                            <p class="text-blue-200">Panduan Lengkap Pengurusan Pejabat Pintar MyGovUC 2.0</p>
+                        </div>
+                        <div class="p-8">
+                            <div class="flex gap-6 flex-col md:flex-row">
+                                <div class="flex-1 space-y-4">
+                                    <h3 class="text-xl font-bold text-slate-800">Kenapa Modul Ini Penting?</h3>
+                                    <p class="text-slate-600 leading-relaxed">
+                                        Perubahan landskap kerja memerlukan kita bertindak pantas. Di JKN Kedah, kita sering berhadapan dengan pertindihan jadual dan kelewatan maklumat. Modul ini bukan sekadar tutorial, tetapi <strong>SOP Baharu</strong> bagaimana kita bekerja.
+                                    </p>
+                                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
+                                        <h4 class="font-bold text-blue-900 text-sm mb-1"><i class="fas fa-bullhorn mr-2"></i>Amanat Dr. Hanis (PKD Yan)</h4>
+                                        <p class="text-sm text-blue-800 italic">"Saya mahu melihat sifar pembaziran kertas untuk memo mesyuarat dan sifar isu 'terlepas pandang' jadual dalam masa 6 bulan dari sekarang."</p>
+                                    </div>
+                                </div>
+                                <div class="flex-1 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                                    <h4 class="font-bold text-slate-700 mb-4">Struktur Pembelajaran:</h4>
+                                    <ul class="space-y-3 text-sm text-slate-600">
+                                        <li class="flex items-center gap-2"><span class="bg-blue-100 text-blue-600 w-6 h-6 rounded flex items-center justify-center font-bold text-xs">1</span> Pengurusan Kontak</li>
+                                        <li class="flex items-center gap-2"><span class="bg-blue-100 text-blue-600 w-6 h-6 rounded flex items-center justify-center font-bold text-xs">2</span> Kalendar & Jemputan</li>
+                                        <li class="flex items-center gap-2"><span class="bg-blue-100 text-blue-600 w-6 h-6 rounded flex items-center justify-center font-bold text-xs">3</span> Delegasi Tugas (HOD)</li>
+                                        <li class="flex items-center gap-2"><span class="bg-blue-100 text-blue-600 w-6 h-6 rounded flex items-center justify-center font-bold text-xs">4</span> Integrasi AI</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 1 -->
+                <div id="bab1" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-blue-500">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-2xl"><i class="fas fa-address-book"></i></div>
+                            <h2 class="text-2xl font-bold text-slate-800">Bab 1: Google Contacts (Labels)</h2>
+                        </div>
+                        <div class="prose max-w-none text-slate-600 mb-8">
+                            <p>Ramai pegawai masih menyimpan emel rakan setugas secara manual. Di MyGovUC, kita gunakan <strong>Labels</strong>.</p>
+                        </div>
+                        <div class="bg-blue-50 p-5 rounded-xl border border-blue-200 mb-4">
+                            <h4 class="font-bold text-blue-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>Tips Dr. Hanis</h4>
+                            <p class="text-sm text-blue-900">"Wujudkan Label <em>'Semua Anggota KK [Nama Klinik]'</em>. Ini memudahkan jemputan mesyuarat pukal."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 2 -->
+                <div id="bab2" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-indigo-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 2: Kalendar & Jemputan</h2>
+                        <div class="grid md:grid-cols-2 gap-6 mb-8">
+                            <div class="space-y-4">
+                                <h3 class="font-bold text-slate-700">Langkah Demi Langkah:</h3>
+                                <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-600">
+                                    <li>Buka calendar.google.com.</li>
+                                    <li>Klik <strong>+ Create</strong>.</li>
+                                    <li>Di "Add guests", taip nama Label (cth: <em>Ketua Unit</em>).</li>
+                                    <li>Tekan <strong>Save</strong> & <strong>Send</strong>.</li>
+                                </ol>
+                            </div>
+                            <div class="bg-yellow-50 p-5 rounded-xl border border-yellow-200">
+                                <h4 class="font-bold text-yellow-800 mb-2">⚠️ Nota: RSVP itu Wajib</h4>
+                                <p class="text-sm text-yellow-900">Peserta MESTI menekan <strong>Yes/No</strong> untuk memudahkan urusan tempahan makan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 3 -->
+                <div id="bab3" class="chapter-card">
+                    <div class="bg-gradient-to-br from-white to-green-50 rounded-2xl p-8 mb-6 shadow-sm border border-green-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-2xl"><i class="fas fa-share-nodes"></i></div>
+                                <h2 class="text-2xl font-bold text-slate-800">Bab 3: Perkongsian (HOD)</h2>
+                            </div>
+                            <span class="bg-green-600 text-white text-xs px-3 py-1 rounded-full font-bold">Modul HOD</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-white p-5 rounded-xl shadow-sm border">
+                                <h4 class="font-bold text-slate-800 mb-2">PA / Setiausaha</h4>
+                                <p class="text-sm text-slate-600"><strong>Akses:</strong> <em>Make changes to events</em></p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-sm border">
+                                <h4 class="font-bold text-slate-800 mb-2">Pegawai Bawahan</h4>
+                                <p class="text-sm text-slate-600"><strong>Akses:</strong> <em>See only free/busy</em></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 4 -->
+                <div id="bab4" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-red-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 4: Urus Perubahan</h2>
+                        <div class="flex flex-col md:flex-row gap-8">
+                            <div class="flex-1 bg-green-50 p-5 rounded-xl border border-green-100">
+                                <h4 class="font-bold text-green-800 mb-2">Penyelesaian Digital:</h4>
+                                <p class="text-sm text-green-900"><strong>Drag & Drop</strong> kotak mesyuarat ke tarikh baru. Klik <strong>SEND</strong> apabila ditanya "Send update emails?".</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 5 -->
+                <div id="bab5" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-yellow-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 5: Integrasi Agenda</h2>
+                        <p class="text-slate-600 mb-4">Lampirkan fail agenda terus ke dalam <strong>Calendar Event Attachment</strong>.</p>
+                        <div class="bg-yellow-50 p-5 rounded-xl border border-yellow-200">
+                            <h4 class="font-bold text-yellow-800 mb-2"><i class="fas fa-lightbulb mr-2"></i>Tips Dr. Hanis</h4>
+                            <p class="text-sm text-yellow-900">"Kita amalkan budaya 'Read Before You Arrive'. Jangan edarkan kertas dalam bilik mesyuarat."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 6 -->
+                <div id="bab6" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-teal-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 6: Voice Typing</h2>
+                        <p class="text-slate-600 mb-6">Buka Google Docs > Tools > Voice Typing (Bahasa Melayu) di Chrome.</p>
+                        <div class="bg-teal-50 p-5 rounded-xl border border-teal-200">
+                            <h4 class="font-bold text-teal-800 mb-2">Arahan Suara:</h4>
+                            <ul class="list-disc pl-5 text-sm text-teal-800 italic">
+                                <li>"Baris baru"</li>
+                                <li>"Koma", "Titik"</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 7 -->
+                <div id="bab7" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-purple-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 7: AI NotebookLM</h2>
+                        <div class="bg-purple-50 p-5 rounded-xl border border-purple-200">
+                            <h4 class="font-bold text-purple-800 mb-2"><i class="fas fa-robot mr-2"></i>Cara Guna</h4>
+                            <p class="text-sm text-purple-900">Upload audio mesyuarat ke notebooklm.google.com dan minta AI ringkaskan minit atau senaraikan tindakan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAB 8 -->
+                <div id="bab8" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm mb-6 border-t-4 border-orange-500">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-6">Bab 8: Tips Pro</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-5 rounded-xl shadow-sm border text-center">
+                                <i class="fas fa-mobile-alt text-3xl text-orange-500 mb-2"></i>
+                                <h4 class="font-bold text-sm">Widget Telefon</h4>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-sm border text-center">
+                                <i class="fas fa-history text-3xl text-orange-500 mb-2"></i>
+                                <h4 class="font-bold text-sm">Recurring Events</h4>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-sm border text-center">
+                                <i class="fas fa-coffee text-3xl text-orange-500 mb-2"></i>
+                                <h4 class="font-bold text-sm">Working Hours</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUIZ -->
+                <div id="quiz" class="chapter-card">
+                    <div class="glass-panel rounded-2xl p-8 shadow-sm text-center">
+                        <div class="inline-block p-4 rounded-full bg-blue-100 text-blue-600 text-4xl mb-4"><i class="fas fa-graduation-cap"></i></div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">Penilaian Akhir</h2>
+                        <p class="text-slate-600 mb-8">Jawab untuk mendapatkan Sijil Kelab Kebajikan.</p>
+
+                        <!-- Quiz Container -->
+                        <div id="quiz-container" class="text-left max-w-2xl mx-auto mb-8"></div>
+
+                        <!-- Cert Generator -->
+                        <div id="cert-generator" class="hidden animate__animated animate__fadeInUp">
+                            <div class="bg-green-50 p-8 rounded-xl border border-green-200">
+                                <h3 class="text-2xl font-bold text-green-800 mb-2">Tahniah! Anda Lulus.</h3>
+                                <p class="text-green-700 mb-6">Sila masukkan nama penuh anda.</p>
+                                <div class="flex gap-4 max-w-md mx-auto">
+                                    <input type="text" id="participantName" placeholder="Nama Penuh (Dr/En/Pn/Cik)" class="flex-1 px-4 py-3 rounded-lg border focus:ring-2 focus:ring-green-500 outline-none uppercase font-bold text-slate-700">
+                                    <button onclick="generateCertificate()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-bold shadow-lg transition"><i class="fas fa-print mr-2"></i>Jana</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cert Display -->
+                        <div id="cert-display" class="hidden mt-8 animate__animated animate__zoomIn">
+                             <p class="text-sm text-slate-500 mb-4">Klik Kanan > Save Image As untuk simpan.</p>
+                             <canvas id="certificateCanvas" width="800" height="600" class="w-full max-w-3xl shadow-2xl rounded-lg border-8 border-slate-800 mx-auto"></canvas>
+                             <button onclick="location.reload()" class="mt-8 text-slate-400 hover:text-slate-600 text-sm underline">Mula Semula</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const chapters = [
+            { id: 'intro', title: 'Utama' },
+            { id: 'bab1', title: '1. Contacts' },
+            { id: 'bab2', title: '2. Kalendar' },
+            { id: 'bab3', title: '3. HOD' },
+            { id: 'bab4', title: '4. Perubahan' },
+            { id: 'bab5', title: '5. Agenda' },
+            { id: 'bab6', title: '6. Voice' },
+            { id: 'bab7', title: '7. AI' },
+            { id: 'bab8', title: '8. Tips' },
+            { id: 'quiz', title: 'Kuiz' }
+        ];
+
+        let currentIdx = 0;
+
+        window.onload = function () {
+            renderSidebar();
+            injectNavButtons();
+            renderQuiz();
+            updateUI();
+        };
+
+        function renderSidebar() {
+            const menu = document.getElementById('sidebarMenu');
+            menu.innerHTML = chapters.map((chap, idx) => `
+                <button onclick="goToChapter(${idx})" id="btn-${chap.id}" 
+                    class="nav-btn w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 text-slate-500 hover:bg-white text-sm font-medium">
+                    ${chap.title}
+                </button>
+            `).join('');
+        }
+
+        function injectNavButtons() {
+            chapters.forEach((chap, idx) => {
+                const container = document.getElementById(chap.id);
+                const div = document.createElement('div');
+                div.className = "flex justify-center gap-4 mt-8 pt-6 border-t border-slate-200";
+                
+                const prevDisabled = idx === 0 ? 'opacity-50 cursor-not-allowed pointer-events-none' : '';
+                const nextDisabled = idx === chapters.length - 1 ? 'opacity-50 cursor-not-allowed pointer-events-none' : '';
+
+                div.innerHTML = `
+                    <button onclick="goToChapter(0)" class="btn-nav-action bg-slate-200 text-slate-700 hover:bg-slate-300">
+                        <i class="fas fa-home"></i> <span class="hidden sm:inline">Home</span>
+                    </button>
+                    <button onclick="prevChapter()" class="btn-nav-action bg-white text-blue-600 border border-blue-200 hover:bg-blue-50 ${prevDisabled}">
+                        <i class="fas fa-chevron-left"></i> <span class="hidden sm:inline">Sebelum</span>
+                    </button>
+                    <button onclick="nextChapter()" class="btn-nav-action bg-blue-600 text-white hover:bg-blue-700 ${nextDisabled}">
+                        <span class="hidden sm:inline">Seterusnya</span> <i class="fas fa-chevron-right"></i>
+                    </button>
+                `;
+                
+                if (chap.id !== 'quiz') {
+                    container.querySelector('.glass-panel, .bg-white').appendChild(div);
+                } else {
+                    const homeDiv = document.createElement('div');
+                    homeDiv.className = "flex justify-center mt-8";
+                    homeDiv.innerHTML = `<button onclick="goToChapter(0)" class="text-slate-400 hover:text-blue-600 underline text-sm">Kembali ke Utama</button>`;
+                    container.querySelector('.glass-panel').appendChild(homeDiv);
+                }
+            });
+        }
+
+        function goToChapter(idx) {
+            currentIdx = idx;
+            updateUI();
+        }
+
+        function nextChapter() {
+            if (currentIdx < chapters.length - 1) { currentIdx++; updateUI(); }
+        }
+
+        function prevChapter() {
+            if (currentIdx > 0) { currentIdx--; updateUI(); }
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.chapter-card').forEach(el => el.classList.remove('active'));
+            const currentId = chapters[currentIdx].id;
+            document.getElementById(currentId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`btn-${currentId}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            const percent = Math.round(((currentIdx) / (chapters.length - 1)) * 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+            document.getElementById('progressText').innerText = percent + '% Selesai';
+            document.getElementById('mainContent').scrollTop = 0;
+        }
+
+        const quizData = [
+            { q: "Siapakah yang menyediakan modul ini?", o: ["Unit IT", "Dr. Hanis (PKD Yan)", "MAMPU"], a: 1 },
+            { q: "Apa fungsi Google Contacts Labels?", o: ["Jemputan pukal", "Hiasan", "Padam emel"], a: 0 },
+            { q: "Apa fungsi 'Free/Busy'?", o: ["Tunjuk gaji", "Sembunyi butiran mesyuarat", "Tunjuk lokasi"], a: 1 },
+            { q: "Langkah terbaik jika mesyuarat ditunda?", o: ["Drag & Drop + Send Update", "Delete Event", "Buat event baru"], a: 0 },
+            { q: "NotebookLM menggunakan teknologi apa?", o: ["Blockchain", "AI (Artificial Intelligence)", "VR"], a: 1 }
+        ];
+
+        let quizAnswers = new Array(quizData.length).fill(null);
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((item, idx) => `
+                <div class="mb-6 border-b border-slate-200 pb-6">
+                    <p class="font-bold text-slate-800 mb-3">${idx + 1}. ${item.q}</p>
+                    <div class="space-y-2">
+                        ${item.o.map((opt, optIdx) => `
+                            <label class="flex items-center gap-3 p-3 rounded-lg border border-slate-200 hover:bg-blue-50 cursor-pointer transition">
+                                <input type="radio" name="q${idx}" value="${optIdx}" onchange="checkQuiz(${idx}, ${optIdx})" class="accent-blue-600 w-5 h-5">
+                                <span class="text-sm text-slate-600">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('') + `<button onclick="submitQuiz()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 shadow-md">Hantar Jawapan</button>`;
+        }
+
+        function checkQuiz(qIdx, aIdx) { quizAnswers[qIdx] = aIdx; }
+
+        function submitQuiz() {
+            let score = 0;
+            quizAnswers.forEach((ans, idx) => { if (ans === quizData[idx].a) score++; });
+            if (score >= 0) {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('cert-generator').classList.remove('hidden');
+            } else {
+                alert(`Skor: ${score}/${quizData.length}. Cuba lagi.`);
+            }
+        }
+
+        function generateCertificate() {
+            const name = document.getElementById('participantName').value;
+            if (!name) { alert("Sila masukkan nama."); return; }
+
+            document.getElementById('cert-generator').classList.add('hidden');
+            document.getElementById('cert-display').classList.remove('hidden');
+
+            const canvas = document.getElementById('certificateCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // 1. Background
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, 800, 600);
+
+            // 2. WATERMARK LOGO
+            const logo = document.getElementById('logoClub');
+            if (logo && logo.complete && logo.naturalWidth > 0) {
+                ctx.save();
+                ctx.globalAlpha = 0.10; // Very faint watermark
+                
+                // Scale logo up to 60% of canvas height, standard approach
+                const scale = 0.6;
+                const h = canvas.height * scale;
+                const w = h * (logo.naturalWidth / logo.naturalHeight);
+                const x = (canvas.width - w) / 2;
+                const y = (canvas.height - h) / 2;
+                
+                ctx.drawImage(logo, x, y, w, h);
+                ctx.restore();
+            }
+
+            // 3. Borders
+            ctx.strokeStyle = "#1e3a8a"; // JKN Blue
+            ctx.lineWidth = 20;
+            ctx.strokeRect(0, 0, 800, 600);
+            
+            ctx.strokeStyle = "#fbbf24"; // Gold
+            ctx.lineWidth = 5;
+            ctx.strokeRect(25, 25, 750, 550);
+
+            // 4. Text
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#1e293b";
+
+            ctx.font = "bold 40px 'Outfit', sans-serif";
+            ctx.fillText("SIJIL PENCAPAIAN", 400, 100);
+
+            ctx.font = "italic 20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillStyle = "#64748b";
+            ctx.fillText("Dengan ini disahkan bahawa", 400, 150);
+
+            ctx.font = "bold 52px 'Great Vibes', serif";
+            ctx.fillStyle = "#1e3a8a"; 
+            ctx.fillText(name.toUpperCase(), 400, 230);
+
+            ctx.beginPath();
+            ctx.moveTo(200, 250);
+            ctx.lineTo(600, 250);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = "20px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillStyle = "#334155";
+            ctx.fillText("Telah berjaya menamatkan kursus kendiri:", 400, 300);
+
+            ctx.font = "bold 32px 'Outfit', sans-serif";
+            ctx.fillStyle = "#0f172a";
+            ctx.fillText("PENGURUSAN DIGITAL MyGovUC 2.0", 400, 350);
+
+            ctx.font = "16px 'Outfit', sans-serif";
+            ctx.fillStyle = "#64748b";
+            ctx.fillText("(Disusun oleh Dr. Ahmad Hanis, PKD Yan)", 400, 380);
+
+            ctx.font = "18px 'Plus Jakarta Sans', sans-serif";
+            ctx.fillStyle = "#64748b";
+            ctx.fillText("Dianugerahkan oleh:", 400, 450);
+
+            ctx.font = "bold 26px 'Outfit', sans-serif";
+            ctx.fillStyle = "#1e3a8a";
+            ctx.fillText("KELAB KEBAJIKAN DAN SUKAN", 400, 490);
+            ctx.fillText("JKN KEDAH", 400, 525);
+
+            const today = new Date().toLocaleDateString('ms-MY', { year: 'numeric', month: 'long', day: 'numeric' });
+            ctx.font = "16px sans-serif";
+            ctx.fillStyle = "#94a3b8";
+            ctx.fillText("Tarikh: " + today, 400, 565);
+        }
+    </script>
+</body>
+</html>
